@@ -1,0 +1,28 @@
+# Artefatos locais de pipeline/planejamento (nao publicar no repositorio publico)
+.reversa/
+_reversa_sdd/
+_reversa_forward/
+
+# Python e ambientes virtuais
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Bancos locais, backups criptografados e manifestos temporarios de teste
+*.db
+*.db-wal
+*.db-shm
+*.pfo
+*.seed-plan.json
+.env
+*.tmp
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
