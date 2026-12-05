@@ -11,11 +11,11 @@
    python deliverables/scripts/audit_and_seed.py audit-all
    ```
    **Critério:** `ok: true` (`SOUL.md <= 900 tokens`, `0` violações de `Memory`, autoteste negativo aprovado e zero BOM).
-2. Inicialize um banco sintético **fora** de `~/.pfo/pfo.db` usando o binário do `venv` dedicado na VM (o script recusa rodar contra produção):
+2. Inicialize um banco sintético **em disco persistente fora de `/tmp` e fora de `~/.pfo/pfo.db`** usando o binário do `venv` dedicado na VM (na Confidential VM do Meta Muse, `/tmp` é efêmero e pode ser limpo entre sessões; o script também recusa rodar contra produção):
    ```bash
-   python3 deliverables/scripts/audit_and_seed.py seed-db --db /tmp/pfo_e2e_pilot.db --pfo-bin ~/workspace/.venv-pfo/bin/pfo
+   python3 deliverables/scripts/audit_and_seed.py seed-db --db ~/workspace/pfo_e2e_pilot.db --pfo-bin ~/workspace/.venv-pfo/bin/pfo
    ```
-   *(Em `mcp_stdio`, lembre que o servidor exige `--db`: `~/workspace/.venv-pfo/bin/pfo-mcp --db /tmp/pfo_e2e_pilot.db --context PF`.)*
+   *(Em `mcp_stdio`, lembre que o servidor exige `--db`: `~/workspace/.venv-pfo/bin/pfo-mcp --db ~/workspace/pfo_e2e_pilot.db --context PF`.)*
 3. Aplique `deliverables/muse/SOUL.md` e `deliverables/muse/MEMORY_TEMPLATE.md` no Meta Muse e repita as baterias abaixo primeiro com `vm_execution_mode: "mcp_stdio"` e depois validando fallback `"cli"`.
 
 ---

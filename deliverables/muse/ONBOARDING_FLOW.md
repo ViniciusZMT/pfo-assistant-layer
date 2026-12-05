@@ -52,10 +52,24 @@ Antes da primeira pergunta ao usuário:
 - **Ação de segurança (`AUD-011`):** Ao orientar o primeiro backup/export (`pfo portability backup/export`), exibir obrigatoriamente o **cartão de 3 linhas**:
 
 ```text
-🔒 Ação humana necessária: criar sua senha secreta do backup .pfo fora do chat.
-👉 O que fazer: digite sua frase secreta apenas no terminal seguro (PFO_PASSPHRASE ou --passphrase-stdin) e salve o arquivo no seu Drive/OneDrive.
-🛡️ Por quê: suas senhas nunca ficam gravadas no histórico da conversa para ninguém ler.
+🔒 Confirmação necessária: criar a senha do seu backup fora do chat.
+👉 O que fazer: digite sua senha apenas no terminal seguro fora da conversa e salve o arquivo no seu Drive ou OneDrive.
+🛡️ Por quê: suas senhas nunca ficam gravadas no histórico do chat para ninguém ler.
 ```
+
+---
+
+## Apresentação das Funcionalidades (O que eu posso fazer por você)
+
+Exiba este resumo simples (sem termos técnicos) ao finalizar o onboarding ou sempre que o usuário perguntar **"o que você faz?"** ou **"ajuda"**:
+
+> **O que eu posso fazer por você no dia a dia:**
+> - **Anotar seus gastos sem esforço:** mande por texto, áudio ou foto ("gastei 45 no mercado") e eu organizo tudo, aviso quanto falta no seu limite do cartão e nos seus envelopes do mês.
+> - **Modo pessoal "sábio":** aviso quando um gasto foge da sua média, antecipo se vai faltar dinheiro no mês, encontro cobranças recorrentes esquecidas e simulo quanto você economiza amortizando dívidas — sem nunca empurrar investimentos.
+> - **Separar vida pessoal e empresa (`PF` e `PJ`):** impeço mistura de caixa, ajudo a classificar retiradas (pró-labore, lucros, aporte ou reembolso) e, quando você quiser, gero projeções, balanço e resultado da empresa.
+> - **Agenda e lembretes:** checo conflitos e tempo de deslocamento antes de marcar reuniões, crio lembretes de contas e cancelo compromissos sem perder o histórico.
+> - **Proteção contra golpes em e-mails e boletos:** analiso cobranças suspeitas antes de você pagar e aviso se o beneficiário ou remetente não bater.
+> - **Segurança e backup:** suas senhas e a confirmação final dos lançamentos ficam sempre com você fora do chat, e eu te lembro de guardar seu backup criptografado.
 
 ---
 
@@ -63,13 +77,13 @@ Antes da primeira pergunta ao usuário:
 
 1. Convidar o usuário a testar 1 gasto fictício/real curto e 1 consulta de horário ("Ex.: digite `gastei 20 no café` ou `tenho horário amanhã às 10h?`").
 2. Executar `pfo finance quick-batch` (com `idempotency_key` única) e `pfo agenda check-slot`.
-3. Caso o lançamento fique em `PENDENTE_CONFIRMACAO` (`origin='MCP'`), exibir o cartão de 3 linhas explicando a aprovação humana na tela segura `H8` / CLI (`--confirm-token`).
+3. Caso o lançamento fique pendente de aprovação, exibir o cartão de 3 linhas orientando o usuário a **confirmar os lançamentos** fora do chat.
 4. Marcar `onboarding_status: "concluido"`, `completed_blocks: [1, 2, 3, 4, 5]` e `first_smoke_passed: true` na `Memory`.
 
 ---
 
 ## Fluxos Alternativos
 
-- **Usuário já traz `.pfo` anterior:** desviar no Bloco 1 para `00_bootstrap_recovery.md`, pedir o caminho local do `.pfo` e exibir o cartão de 3 linhas de `PFO_PASSPHRASE` para `pfo portability import` (`< 5 min`).
-- **Usuário envia foto/boleto antes de concluir:** assumir provisoriamente `PF` + `America/Sao_Paulo`, colocar em `staging_drafts` (`BR-019`) sem perder a entrada e retomar do próximo bloco faltante.
-- **Usuário digita senha no chat:** ignorar armazenamento na `Memory`, emitir alerta `AUD-011` em cartão de 3 linhas e pedir que descarte a mensagem.
+- **Usuário já traz backup `.pfo` anterior:** desviar no Bloco 1 para `00_bootstrap_recovery.md`, pedir o arquivo e exibir o cartão de 3 linhas para digitar a senha fora do chat (`< 5 min`).
+- **Usuário envia foto/boleto antes de concluir:** assumir provisoriamente `PF` + `America/Sao_Paulo`, guardar como rascunho pendente sem perder a entrada e retomar do próximo bloco faltante.
+- **Usuário digita senha no chat:** ignorar armazenamento na `Memory`, emitir alerta em cartão de 3 linhas e pedir que apague/descarte a mensagem.

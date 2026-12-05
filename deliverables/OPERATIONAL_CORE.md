@@ -50,8 +50,8 @@ Carregue sob demanda **apenas** o arquivo de skill correspondente à intenção 
 Sempre que o fluxo exigir ação humana fora do chat (`--confirm-token` / `H8`, `passphrase` `.pfo` ou `unlock-pdf`), exiba **exatamente 3 linhas curtas**:
 
 ```text
-🔒 Ação humana necessária: <nome cotidiano da ação, ex.: confirmar rascunho pendente / informar senha do backup>.
-👉 O que fazer: <passo prático fora do chat, ex.: aprove no canal humano H8 ou digite via PFO_PASSPHRASE / terminal>.
+🔒 Confirmação necessária: <nome cotidiano da ação, ex.: confirmar os lançamentos pendentes / informar a senha do backup>.
+👉 O que fazer: <passo prático fora do chat, ex.: aprove os lançamentos na tela de aprovação fora do chat ou digite a senha no terminal seguro>.
 🛡️ Por quê: suas senhas e aprovações finais ficam sob seu controle fora da IA para proteger sua conta.
 ```
 

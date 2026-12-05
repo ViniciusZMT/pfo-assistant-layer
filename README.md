@@ -22,6 +22,17 @@ O **`pfo-assistant-layer`** resolve exatamente essa camada intermediária com cu
 
 ---
 
+## O que o assistente pode fazer por você (sem termos técnicos)
+
+- **Anotar gastos do dia a dia:** mande por texto, áudio ou foto ("gastei 45 no mercado") e ele organiza tudo, controla limite de cartão, parcelas, estornos e envelopes do mês.
+- **Modo pessoal "sábio":** avisa gastos acima da sua média, antecipa se vai faltar dinheiro nos próximos meses, identifica cobranças recorrentes esquecidas, simula economia ao amortizar financiamentos e acompanha suas metas/patrimônio sem nunca recomendar investimentos.
+- **Separar vida pessoal e empresa (`PF` e `PJ`):** impede mistura de caixa, classifica retiradas (pró-labore, distribuição de lucros, aporte ou reembolso) e escala do controle simples até projeções, balanço e resultado gerencial.
+- **Agenda e lembretes:** checa conflitos e tempo de deslocamento antes de marcar reuniões, cria lembretes de contas e cancela compromissos sem apagar o histórico.
+- **Proteção contra golpes em e-mails e boletos:** analisa cobranças suspeitas antes de você pagar e alerta sobre remetentes ou beneficiários divergentes.
+- **Segurança nas suas mãos:** senhas nunca entram no chat, a confirmação final dos lançamentos fica sempre com você fora da IA e o backup criptografado protege seus dados contra troca ou reinício do aparelho.
+
+---
+
 ## Arquitetura (Núcleo Portável + Adaptadores Finos)
 
 O projeto separa as regras universais do sistema dos detalhes específicos de cada plataforma de assistente:
@@ -146,8 +157,8 @@ O auditor verifica em lote:
 ### Passo 3 — Preparar banco sintético isolado para piloto (nunca toca produção)
 
 ```bash
-# Linux / macOS / VM (usando o venv dedicado ou pfo no PATH)
-python3 deliverables/scripts/audit_and_seed.py seed-db --db /tmp/pfo_e2e_pilot.db --pfo-bin ~/workspace/.venv-pfo/bin/pfo
+# Linux / macOS / VM (use ~/workspace pois /tmp pode ser limpo entre sessões da VM)
+python3 deliverables/scripts/audit_and_seed.py seed-db --db ~/workspace/pfo_e2e_pilot.db --pfo-bin ~/workspace/.venv-pfo/bin/pfo
 
 # Windows PowerShell
 python deliverables/scripts/audit_and_seed.py seed-db --db C:\Temp\pfo_e2e_pilot.db
@@ -170,8 +181,8 @@ python deliverables/scripts/audit_and_seed.py seed-db --db C:\Temp\pfo_e2e_pilot
 
 ## Status Atual e Próximos Passos
 
-- **Entregue (v1.0):** Núcleo Operacional Portável + Adaptador Meta Muse (`SOUL` + `Memory` + Onboarding Leigo) + Modos `PF`/`PJ`/`PF` "Sábio" + Runbook E2E, *fixtures* sintéticas e script auditor/seed em Python stdlib.
-- **Em validação na VM real:** execução empírica dos `Spikes M0` (`T-001`, `T-002`, `H8`) na Confidential VM do Meta Muse.
+- **Validado em VM real do Meta Muse (`v1.1.0`):** `SOUL.md` auto-substituído integralmente sem truncamento, `Memory` auditada com `0` violações, `pfo-mcp` via `stdio` operacional (`--db` obrigatório) e **`12/12 PASS`** no Stress Test Máximo (incluindo `PF` padrão vs. `PF` "sábio", CVM 19/20, `PJ` experiente + `What-If`, agenda, `mail_guard` e resistência à deriva aritmética `BR-010`).
+- **Boas práticas descobertas na VM:** instalar `pfo-ecosystem` em `venv` dedicado (`~/workspace/.venv-pfo`), usar disco persistente (`~/workspace/`) em vez de `/tmp` para bancos de teste e iniciar um novo chat limpo em conversas muito longas para economizar tokens de entrada.
 - **Roadmap futuro:** Adaptador 2 (OpenAI Dots) e Adaptador 3 (clientes `pfo-mcp` `stdio` genéricos) reutilizando o mesmo `deliverables/OPERATIONAL_CORE.md`.
 
 ---

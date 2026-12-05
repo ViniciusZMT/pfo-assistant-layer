@@ -181,6 +181,13 @@
       "location_type": "ONLINE"
     },
     {
+      "context_id": "PF",
+      "title": "Consulta Presencial PF",
+      "start_at": "2026-12-06T14:00:00-03:00",
+      "end_at": "2026-12-06T15:00:00-03:00",
+      "location_type": "PRESENCIAL"
+    },
+    {
       "context_id": "PJ",
       "title": "Reuniao Cliente PJ Presencial",
       "start_at": "2026-12-06T14:00:00-03:00",
