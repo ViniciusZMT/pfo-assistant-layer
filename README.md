@@ -106,17 +106,20 @@ O projeto separa as regras universais do sistema dos detalhes específicos de ca
 deliverables/
 ├── OPERATIONAL_CORE.md              # Constituição anti-deriva, roteamento das 8 skills e exit codes 0..11
 ├── PROFILES_PF_PJ.md                # Regras dos modos PF padrão, PF "sábio" e PJ novato/experiente
+├── PERSONA_VOICE.md                 # Voz de assessor pessoal (parceiro direto e acolhedor, sem cara de bot)
+├── DASHBOARDS_GUIDE.md              # Guia dos 3 dashboards visuais (leigo, empresarial, profissional PF x PJ)
 ├── E2E_VALIDATION_RUNBOOK.md        # Roteiro piloto dos 5 fluxos, comparativo PF/PJ/PF sábio e Spikes M0
 ├── muse/
 │   ├── SOUL.md                      # Prompt operacional Meta Muse enxuto (<= 900 tokens)
 │   ├── MEMORY_TEMPLATE.md           # Schema positivo fechado + política negativa da Memory
-│   └── ONBOARDING_FLOW.md           # Fluxo guiado <= 5 blocos + retomada idempotente + cartão 3 linhas
+│   └── ONBOARDING_FLOW.md           # Fluxo guiado <= 5 blocos + apresentação de funcionalidades + cartão 3 linhas
 ├── fixtures/
 │   ├── seed_e2e_minimal.json        # Massa sintética PF/PJ (< 2 e >= 2 meses fechados, cartão, dívida, IPS, agenda)
 │   ├── phishing_boleto_sample.eml   # E-mail inerte com boleto divergente + prompt injection para mail_guard
 │   └── external_events_sample.json  # Agenda externa efêmera (conflito + título > 200 chars com injection)
 └── scripts/
-    └── audit_and_seed.py            # Auditoria local (SOUL, Memory, BOM) e seed sintético isolado (--db)
+    ├── audit_and_seed.py            # Auditoria local (SOUL, Memory, BOM) e seed sintético isolado (--db)
+    └── build_dashboard.py           # Gerador HTML offline dos dashboards (leigo, empresarial, profissional)
 ```
 
 ---

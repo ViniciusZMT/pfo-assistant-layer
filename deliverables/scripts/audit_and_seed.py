@@ -62,6 +62,8 @@ NEGATIVE_MEMORY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 EXPECTED_DELIVERABLES: tuple[Path, ...] = (
     DELIVERABLES_DIR / "OPERATIONAL_CORE.md",
     DELIVERABLES_DIR / "PROFILES_PF_PJ.md",
+    DELIVERABLES_DIR / "PERSONA_VOICE.md",
+    DELIVERABLES_DIR / "DASHBOARDS_GUIDE.md",
     DELIVERABLES_DIR / "E2E_VALIDATION_RUNBOOK.md",
     DELIVERABLES_DIR / "muse" / "SOUL.md",
     DELIVERABLES_DIR / "muse" / "MEMORY_TEMPLATE.md",
@@ -70,6 +72,7 @@ EXPECTED_DELIVERABLES: tuple[Path, ...] = (
     DELIVERABLES_DIR / "fixtures" / "phishing_boleto_sample.eml",
     DELIVERABLES_DIR / "fixtures" / "external_events_sample.json",
     DELIVERABLES_DIR / "scripts" / "audit_and_seed.py",
+    DELIVERABLES_DIR / "scripts" / "build_dashboard.py",
 )
 
 
