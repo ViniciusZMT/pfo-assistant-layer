@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 Auditor local e gerador de seed sintético isolado para pfo-assistant-layer.
+Alinhado aos contratos canônicos de pfo-ecosystem v5.0.0.
 Usa exclusivamente Python 3.11+ stdlib (sem dependências externas).
 """
 
@@ -73,8 +74,7 @@ EXPECTED_DELIVERABLES: tuple[Path, ...] = (
 
 
 def has_utf8_bom(path: Path) -> bool:
-    raw = path.read_bytes()
-    return raw.startswith(b"\xef\xbb\xbf")
+    return path.read_bytes().startswith(b"\xef\xbb\xbf")
 
 
 def estimate_tokens_conservative(text: str) -> dict[str, Any]:
@@ -184,33 +184,167 @@ def is_production_db_path(target_db: Path) -> bool:
         return resolved.name.lower() == "pfo.db" and resolved.parent.name.lower() == ".pfo"
 
 
-def build_seed_commands(fixture: dict[str, Any], db_path: Path) -> list[list[str]]:
-    db_str = str(db_path)
-    tz = str(fixture.get("timezone_iana", "America/Sao_Paulo"))
-    cmds: list[list[str]] = [
-        ["pfo", "--db", db_str, "core", "init", "--json", json.dumps({"timezone": tz})],
+def resolve_pfo_binary(explicit_bin: str | None) -> str | None:
+    if explicit_bin:
+        p = Path(explicit_bin).expanduser()
+        return str(p) if p.exists() else None
+    found = shutil.which("pfo")
+    if found:
+        return found
+    candidates = [
+        Path.home() / "workspace" / ".venv-pfo" / "bin" / "pfo",
+        Path.home() / ".pfo" / "venv" / "bin" / "pfo",
+        Path.home() / "workspace" / ".venv-pfo" / "Scripts" / "pfo.exe",
+        Path.home() / ".pfo" / "venv" / "Scripts" / "pfo.exe",
     ]
-    for ctx_name, ctx_info in fixture.get("profiles", {}).items():
-        if ctx_info.get("active", True):
-            cmds.append(["pfo", "--db", db_str, "core", "context", "activate", "--json", json.dumps({"context": ctx_name})])
+    for candidate in candidates:
+        if candidate.exists():
+            return str(candidate)
+    return None
+
+
+def _account_placeholder(name: str) -> str:
+    return f"<ACCOUNT_ID:{name}>"
+
+
+def build_seed_steps(fixture: dict[str, Any], db_path: Path, pfo_bin: str = "pfo") -> list[dict[str, Any]]:
+    db_str = str(db_path)
+    init_payload = fixture.get("init", {"contexts": ["PF", "PJ"], "timezone": "America/Sao_Paulo"})
+    steps: list[dict[str, Any]] = [
+        {
+            "kind": "init",
+            "cmd": [pfo_bin, "--db", db_str, "core", "init", "--json", json.dumps(init_payload)],
+        }
+    ]
     for acc in fixture.get("accounts", []):
-        cmds.append(["pfo", "--db", db_str, "finance", "account", "create", "--json", json.dumps(acc)])
+        steps.append({
+            "kind": "account_create",
+            "account_name": acc["name"],
+            "cmd": [pfo_bin, "--db", db_str, "finance", "account", "create", "--json", json.dumps(acc)],
+        })
     for card in fixture.get("cards", []):
-        cmds.append(["pfo", "--db", db_str, "finance", "card", "create", "--json", json.dumps(card)])
+        steps.append({
+            "kind": "card_create",
+            "cmd": [pfo_bin, "--db", db_str, "finance", "card", "create", "--json", json.dumps(card)],
+        })
     for env in fixture.get("envelopes", []):
-        cmds.append(["pfo", "--db", db_str, "finance", "envelope", "create", "--json", json.dumps(env)])
-    for idx, item in enumerate(fixture.get("scenarios", {}).get("scenario_full_history", {}).get("quick_batch_items", []), start=1):
-        payload = {"context": item["context"], "idempotency_key": f"seed-full-{idx:03d}", "items": [item]}
-        cmds.append(["pfo", "--db", db_str, "finance", "quick-batch", "--json", json.dumps(payload)])
+        steps.append({
+            "kind": "envelope_create",
+            "cmd": [pfo_bin, "--db", db_str, "finance", "envelope", "create", "--json", json.dumps(env)],
+        })
+    for idx, raw_item in enumerate(fixture.get("scenarios", {}).get("scenario_full_history", {}).get("quick_batch_items", []), start=1):
+        steps.append({
+            "kind": "quick_batch",
+            "idempotency_key": f"seed-full-{idx:03d}",
+            "item": raw_item,
+            "cmd": [
+                pfo_bin, "--db", db_str, "finance", "quick-batch", "--json",
+                json.dumps({
+                    "context_id": raw_item["context_id"],
+                    "idempotency_key": f"seed-full-{idx:03d}",
+                    "items": [{
+                        "amount_cents": raw_item["amount_cents"],
+                        "date": raw_item["date"],
+                        "category": raw_item["category"],
+                        "payment_method": raw_item["payment_method"],
+                        "description": raw_item["description"],
+                        "currency": raw_item.get("currency", "BRL"),
+                        "account_id": _account_placeholder(raw_item["account_name"]) if "account_name" in raw_item else None,
+                    }],
+                }),
+            ],
+        })
     for loan in fixture.get("loans", []):
-        cmds.append(["pfo", "--db", db_str, "wealth", "loan", "create", "--json", json.dumps(loan)])
+        steps.append({
+            "kind": "loan_create",
+            "cmd": [pfo_bin, "--db", db_str, "wealth", "loan", "create", "--json", json.dumps(loan)],
+        })
     if "ips_policy" in fixture:
-        cmds.append(["pfo", "--db", db_str, "wealth", "ips", "set", "--json", json.dumps(fixture["ips_policy"])])
+        steps.append({
+            "kind": "ips_set",
+            "cmd": [pfo_bin, "--db", db_str, "wealth", "ips", "set", "--json", json.dumps(fixture["ips_policy"])],
+        })
     for tr in fixture.get("transfers_pf_pj", []):
-        cmds.append(["pfo", "--db", db_str, "finance", "transfer", "create", "--json", json.dumps(tr)])
+        steps.append({
+            "kind": "transfer_create",
+            "transfer": tr,
+            "cmd": [
+                pfo_bin, "--db", db_str, "finance", "transfer", "create", "--json",
+                json.dumps({
+                    "from_account_id": _account_placeholder(tr["from_account_name"]),
+                    "to_account_id": _account_placeholder(tr["to_account_name"]),
+                    "amount_cents": tr["amount_cents"],
+                    "occurred_on": tr["occurred_on"],
+                    "transfer_nature": tr["transfer_nature"],
+                    "description": tr.get("description", ""),
+                }),
+                "--idempotency-key", tr["idempotency_key"],
+            ],
+        })
     for ev in fixture.get("agenda_events", []):
-        cmds.append(["pfo", "--db", db_str, "agenda", "create", "--json", json.dumps(ev)])
-    return cmds
+        steps.append({
+            "kind": "agenda_create",
+            "cmd": [pfo_bin, "--db", db_str, "agenda", "create", "--json", json.dumps(ev)],
+        })
+    return steps
+
+
+def _resolve_step_command(step: dict[str, Any], pfo_bin: str, db_str: str, account_ids: dict[str, str]) -> list[str]:
+    kind = step["kind"]
+    if kind == "quick_batch":
+        raw_item = step["item"]
+        item_payload: dict[str, Any] = {
+            "amount_cents": raw_item["amount_cents"],
+            "date": raw_item["date"],
+            "category": raw_item["category"],
+            "payment_method": raw_item["payment_method"],
+            "description": raw_item["description"],
+            "currency": raw_item.get("currency", "BRL"),
+        }
+        acc_name = raw_item.get("account_name")
+        if acc_name and acc_name in account_ids:
+            item_payload["account_id"] = account_ids[acc_name]
+        payload = {
+            "context_id": raw_item["context_id"],
+            "idempotency_key": step["idempotency_key"],
+            "items": [item_payload],
+        }
+        return [pfo_bin, "--db", db_str, "finance", "quick-batch", "--json", json.dumps(payload)]
+
+    if kind == "transfer_create":
+        tr = step["transfer"]
+        payload = {
+            "from_account_id": account_ids[tr["from_account_name"]],
+            "to_account_id": account_ids[tr["to_account_name"]],
+            "amount_cents": tr["amount_cents"],
+            "occurred_on": tr["occurred_on"],
+            "transfer_nature": tr["transfer_nature"],
+            "description": tr.get("description", ""),
+        }
+        return [
+            pfo_bin, "--db", db_str, "finance", "transfer", "create",
+            "--json", json.dumps(payload),
+            "--idempotency-key", tr["idempotency_key"],
+        ]
+
+    return [pfo_bin if idx == 0 else part for idx, part in enumerate(step["cmd"])]
+
+
+def _extract_account_id(stdout_text: str) -> str | None:
+    try:
+        parsed = json.loads(stdout_text)
+    except json.JSONDecodeError:
+        return None
+    data = parsed.get("data", {}) if isinstance(parsed, dict) else {}
+    if isinstance(data, dict):
+        if isinstance(data.get("account"), dict):
+            val = data["account"].get("id") or data["account"].get("account_id")
+            if isinstance(val, str):
+                return val
+        val = data.get("account_id") or data.get("id")
+        if isinstance(val, str):
+            return val
+    return None
 
 
 def cmd_seed_db(args: argparse.Namespace) -> int:
@@ -229,37 +363,54 @@ def cmd_seed_db(args: argparse.Namespace) -> int:
         return 1
 
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
-    commands = build_seed_commands(fixture, target_db)
+    resolved_bin = resolve_pfo_binary(args.pfo_bin)
+    steps = build_seed_steps(fixture, target_db, resolved_bin or "pfo")
+
     manifest_path = Path(f"{target_db}.seed-plan.json")
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps({
         "synthetic_only": True,
+        "contract_version": "5.0",
         "isolated_db": str(target_db),
-        "command_count": len(commands),
-        "commands": commands,
+        "pfo_bin": resolved_bin or "pfo",
+        "command_count": len(steps),
+        "commands": [s["cmd"] for s in steps],
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    pfo_bin = shutil.which("pfo")
-    if args.dry_run or not pfo_bin:
-        status = "dry_run_manifest_written" if args.dry_run else "pfo_not_in_path_manifest_written"
-        if args.require_pfo and not pfo_bin:
+    if args.dry_run or not resolved_bin:
+        status = "dry_run_manifest_written" if args.dry_run else "pfo_not_found_manifest_written"
+        if args.require_pfo and not resolved_bin:
             print(json.dumps({"ok": False, "status": status, "manifest": str(manifest_path)}, ensure_ascii=False, indent=2))
             return 1
         print(json.dumps({
             "ok": True,
             "status": status,
             "isolated_db": str(target_db),
+            "pfo_bin": resolved_bin,
             "manifest": str(manifest_path),
-            "command_count": len(commands),
+            "command_count": len(steps),
         }, ensure_ascii=False, indent=2))
         return 0
 
+    account_ids: dict[str, str] = {}
     executed = 0
-    for cmd in commands:
+    for step in steps:
+        if step["kind"] == "transfer_create":
+            tr = step["transfer"]
+            if tr["from_account_name"] not in account_ids or tr["to_account_name"] not in account_ids:
+                print(json.dumps({
+                    "ok": False,
+                    "error": "IDs das contas PF/PJ não foram capturados após account create.",
+                    "captured_accounts": account_ids,
+                }, ensure_ascii=False, indent=2))
+                return 1
+
+        cmd = _resolve_step_command(step, resolved_bin, str(target_db), account_ids)
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if proc.returncode != 0:
             print(json.dumps({
                 "ok": False,
+                "step_kind": step["kind"],
                 "failed_command": cmd,
                 "returncode": proc.returncode,
                 "stdout": proc.stdout,
@@ -267,13 +418,27 @@ def cmd_seed_db(args: argparse.Namespace) -> int:
                 "executed_before_failure": executed,
             }, ensure_ascii=False, indent=2))
             return proc.returncode
+
+        if step["kind"] == "account_create":
+            acc_id = _extract_account_id(proc.stdout)
+            if not acc_id:
+                print(json.dumps({
+                    "ok": False,
+                    "error": f"Não foi possível extrair account_id de stdout para {step['account_name']}",
+                    "stdout": proc.stdout,
+                }, ensure_ascii=False, indent=2))
+                return 1
+            account_ids[step["account_name"]] = acc_id
+
         executed += 1
 
     print(json.dumps({
         "ok": True,
         "status": "seeded_live",
         "isolated_db": str(target_db),
+        "pfo_bin": resolved_bin,
         "manifest": str(manifest_path),
+        "account_ids": account_ids,
         "executed_commands": executed,
     }, ensure_ascii=False, indent=2))
     return 0
@@ -334,6 +499,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_seed = sub.add_parser("seed-db", help="Gera plano ou inicializa banco sintético isolado (--db obrigatório)")
     p_seed.add_argument("--db", required=True, help="Caminho isolado do banco de teste (recusa ~/.pfo/)")
     p_seed.add_argument("--fixture", default=str(DEFAULT_FIXTURE))
+    p_seed.add_argument("--pfo-bin", default=None, help="Caminho opcional do executável pfo (ex.: ~/workspace/.venv-pfo/bin/pfo)")
     p_seed.add_argument("--dry-run", action="store_true")
     p_seed.add_argument("--require-pfo", action="store_true")
 

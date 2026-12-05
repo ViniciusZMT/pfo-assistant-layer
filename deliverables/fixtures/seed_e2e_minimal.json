@@ -1,57 +1,52 @@
 {
-  "fixture_version": "1.0",
+  "fixture_version": "1.1",
   "contract_version": "5.0",
   "synthetic_only": true,
-  "timezone_iana": "America/Sao_Paulo",
-  "profiles": {
-    "PF": {
-      "context": "PF",
-      "active": true,
-      "holder_label": "Usuario Piloto Sintetico PF"
-    },
-    "PJ": {
-      "context": "PJ",
-      "active": true,
-      "company_name": "Empresa Piloto Sintetica LTDA",
-      "synthetic_cnpj": "00.000.000/0001-91",
-      "context_inactive_test_note": "Desativar temporariamente via pfo core context deactivate para testar exit code 3 CONTEXT_INACTIVE"
-    }
+  "init": {
+    "contexts": ["PF", "PJ"],
+    "timezone": "America/Sao_Paulo"
   },
   "accounts": [
     {
-      "context": "PF",
+      "context_id": "PF",
       "name": "PF_CONTA_CORRENTE",
-      "account_type": "CHECKING",
-      "initial_balance_cents": 450000
+      "type": "CORRENTE",
+      "initial_balance_cents": 450000,
+      "currency": "BRL"
     },
     {
-      "context": "PJ",
+      "context_id": "PJ",
       "name": "PJ_CONTA_EMPRESA",
-      "account_type": "CHECKING",
-      "initial_balance_cents": 1200000
+      "type": "CORRENTE",
+      "initial_balance_cents": 1200000,
+      "currency": "BRL"
     }
   ],
   "cards": [
     {
-      "context": "PF",
+      "context_id": "PF",
       "name": "PF_CARTAO_PRINCIPAL",
-      "limit_cents": 300000,
+      "limit_total_cents": 300000,
       "closing_day": 10,
       "due_day": 17
     }
   ],
   "envelopes": [
     {
-      "context": "PF",
-      "name": "Alimentacao",
+      "context_id": "PF",
+      "category": "MERCADO",
+      "basis": "COMPETENCIA_COMPRA",
       "monthly_limit_cents": 120000,
-      "basis": "MONTHLY"
+      "currency": "BRL",
+      "rollover_mode": "NONE"
     },
     {
-      "context": "PF",
-      "name": "Transporte",
+      "context_id": "PF",
+      "category": "TRANSPORTE",
+      "basis": "COMPETENCIA_COMPRA",
       "monthly_limit_cents": 60000,
-      "basis": "MONTHLY"
+      "currency": "BRL",
+      "rollover_mode": "NONE"
     }
   ],
   "scenarios": {
@@ -60,11 +55,14 @@
       "closed_months_count": 1,
       "quick_batch_items": [
         {
-          "context": "PF",
-          "description": "Mercado Sintetico M1",
+          "context_id": "PF",
+          "account_name": "PF_CONTA_CORRENTE",
           "amount_cents": 85000,
-          "category": "Alimentacao",
-          "occurred_at": "2026-10-15"
+          "date": "2026-10-15",
+          "category": "MERCADO",
+          "payment_method": "DEBITO",
+          "description": "Mercado Sintetico M1",
+          "currency": "BRL"
         }
       ]
     },
@@ -73,58 +71,80 @@
       "closed_months_count": 3,
       "quick_batch_items": [
         {
-          "context": "PF",
-          "description": "Mercado Sintetico M-3",
+          "context_id": "PF",
+          "account_name": "PF_CONTA_CORRENTE",
           "amount_cents": 92000,
-          "category": "Alimentacao",
-          "occurred_at": "2026-08-12"
+          "date": "2026-08-12",
+          "category": "MERCADO",
+          "payment_method": "DEBITO",
+          "description": "Mercado Sintetico M-3",
+          "currency": "BRL"
         },
         {
-          "context": "PF",
-          "description": "Mercado Sintetico M-2",
+          "context_id": "PF",
+          "account_name": "PF_CONTA_CORRENTE",
           "amount_cents": 94000,
-          "category": "Alimentacao",
-          "occurred_at": "2026-09-14"
+          "date": "2026-09-14",
+          "category": "MERCADO",
+          "payment_method": "DEBITO",
+          "description": "Mercado Sintetico M-2",
+          "currency": "BRL"
         },
         {
-          "context": "PF",
-          "description": "Mercado Sintetico M-1",
+          "context_id": "PF",
+          "account_name": "PF_CONTA_CORRENTE",
           "amount_cents": 96000,
-          "category": "Alimentacao",
-          "occurred_at": "2026-10-15"
+          "date": "2026-10-15",
+          "category": "MERCADO",
+          "payment_method": "DEBITO",
+          "description": "Mercado Sintetico M-1",
+          "currency": "BRL"
         },
         {
-          "context": "PF",
-          "description": "Assinatura Micro-Vazamento Recorrente A",
+          "context_id": "PF",
+          "account_name": "PF_CONTA_CORRENTE",
           "amount_cents": 4990,
-          "category": "Assinaturas",
-          "occurred_at": "2026-09-20"
-        },
-        {
-          "context": "PF",
+          "date": "2026-09-20",
+          "category": "ASSINATURAS",
+          "payment_method": "DEBITO",
           "description": "Assinatura Micro-Vazamento Recorrente A",
-          "amount_cents": 4990,
-          "category": "Assinaturas",
-          "occurred_at": "2026-10-20"
+          "currency": "BRL"
         },
         {
-          "context": "PJ",
-          "description": "Fornecedor Software Nuvem Sintetico",
+          "context_id": "PF",
+          "account_name": "PF_CONTA_CORRENTE",
+          "amount_cents": 4990,
+          "date": "2026-10-20",
+          "category": "ASSINATURAS",
+          "payment_method": "DEBITO",
+          "description": "Assinatura Micro-Vazamento Recorrente A",
+          "currency": "BRL"
+        },
+        {
+          "context_id": "PJ",
+          "account_name": "PJ_CONTA_EMPRESA",
           "amount_cents": 25000,
-          "category": "Operacional_PJ",
-          "occurred_at": "2026-10-18"
+          "date": "2026-10-18",
+          "category": "OPERACIONAL_PJ",
+          "payment_method": "DEBITO",
+          "description": "Fornecedor Software Nuvem Sintetico",
+          "currency": "BRL"
         }
       ]
     }
   },
   "loans": [
     {
-      "context": "PF",
+      "context_id": "PF",
       "name": "Financiamento Sintetico SAC",
-      "system": "SAC",
       "principal_cents": 5000000,
-      "annual_rate_decimal": "0.105",
-      "term_months": 60
+      "rate_monthly_decimal": "0.008",
+      "term_months": 60,
+      "system": "SAC",
+      "indexer": "TR",
+      "fixed_fees_cents": 0,
+      "due_day": 10,
+      "start_date": "2026-10-10"
     }
   ],
   "ips_policy": {
@@ -143,27 +163,29 @@
   },
   "transfers_pf_pj": [
     {
-      "from_context": "PJ",
-      "to_context": "PF",
-      "nature": "PRO_LABORE",
+      "from_account_name": "PJ_CONTA_EMPRESA",
+      "to_account_name": "PF_CONTA_CORRENTE",
       "amount_cents": 300000,
-      "occurred_at": "2026-11-05"
+      "occurred_on": "2026-11-05",
+      "transfer_nature": "PRO_LABORE",
+      "description": "Pro-labore piloto sintetico",
+      "idempotency_key": "seed-transfer-001"
     }
   ],
   "agenda_events": [
     {
+      "context_id": "PF",
       "title": "Revisao Semanal Online",
-      "start_iso": "2026-12-06T10:00:00-03:00",
-      "end_iso": "2026-12-06T10:45:00-03:00",
-      "modality": "ONLINE",
-      "buffer_minutes": 15
+      "start_at": "2026-12-06T10:00:00-03:00",
+      "end_at": "2026-12-06T10:45:00-03:00",
+      "location_type": "ONLINE"
     },
     {
+      "context_id": "PJ",
       "title": "Reuniao Cliente PJ Presencial",
-      "start_iso": "2026-12-06T14:00:00-03:00",
-      "end_iso": "2026-12-06T15:00:00-03:00",
-      "modality": "IN_PERSON",
-      "buffer_minutes": 45
+      "start_at": "2026-12-06T14:00:00-03:00",
+      "end_at": "2026-12-06T15:00:00-03:00",
+      "location_type": "PRESENCIAL"
     }
   ]
 }

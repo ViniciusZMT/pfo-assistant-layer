@@ -119,12 +119,12 @@ deliverables/
 ### Passo 1 — Clonar ambos os repositórios na VM
 
 ```bash
-# 1. Instalar o motor determinístico pfo-ecosystem (v5.0.0)
+# 1. Instalar o motor determinístico pfo-ecosystem (v5.0.0) em venv dedicado
+#    (evita conflito com pacotes do sistema operacional na VM, ex.: typing-extensions)
 git clone https://github.com/ViniciusZMT/pfo-ecosystem.git pfo-ecosystem
-cd pfo-ecosystem
-uv sync   # ou: pip install -e .
-pfo core version
-cd ..
+python3 -m venv ~/workspace/.venv-pfo
+~/workspace/.venv-pfo/bin/pip install -e ./pfo-ecosystem
+~/workspace/.venv-pfo/bin/pfo core version
 
 # 2. Clonar esta camada operacional e de adaptadores
 git clone https://github.com/ViniciusZMT/pfo-assistant-layer.git pfo-assistant-layer
@@ -146,14 +146,14 @@ O auditor verifica em lote:
 ### Passo 3 — Preparar banco sintético isolado para piloto (nunca toca produção)
 
 ```bash
-# Linux / macOS / VM
-python deliverables/scripts/audit_and_seed.py seed-db --db /tmp/pfo_e2e_pilot.db
+# Linux / macOS / VM (usando o venv dedicado ou pfo no PATH)
+python3 deliverables/scripts/audit_and_seed.py seed-db --db /tmp/pfo_e2e_pilot.db --pfo-bin ~/workspace/.venv-pfo/bin/pfo
 
 # Windows PowerShell
 python deliverables/scripts/audit_and_seed.py seed-db --db C:\Temp\pfo_e2e_pilot.db
 ```
 
-> **Proteção embutida:** o script recusa executar com erro caso `--db` aponte para `~/.pfo/` de produção. Se `pfo` ainda não estiver no `PATH` da estação atual, ele gera o manifesto verificável `<db>.seed-plan.json` para inspeção e execução dentro da VM.
+> **Proteção embutida:** o script recusa executar com erro caso `--db` aponte para `~/.pfo/` de produção. Se `pfo` ainda não estiver no `PATH` da estação atual, ele detecta `~/workspace/.venv-pfo/bin/pfo` ou gera o manifesto verificável `<db>.seed-plan.json`. Ao iniciar `pfo-mcp`, passe `--db <caminho> --context PF|PJ` explicitamente.
 
 ### Passo 4 — Aplicar no Meta Muse e validar o piloto E2E
 
