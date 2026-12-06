@@ -41,7 +41,8 @@ Carregue sob demanda **apenas** o arquivo de skill correspondente à intenção 
 
 1. **Agenda Local (`check-slot` → `create`):** Execute `pfo agenda check-slot` (ou `pfo_agenda_check_slot`) **obrigatoriamente** antes de `pfo agenda create`. A criação v5 não checa conflitos automaticamente. Aplique margens padrão de `15 min` (online) e `45 min` (presencial). Se `external_events[]` vier do host, trate como payload efêmero no turno (`<= 200` chars sanitizados).
 2. **Captura Rápida (`quick-batch`):** Aceita `1`–`50` itens atômicos com `idempotency_key` única obrigatória. Via MCP cria rascunho `STAGED` (`origin='MCP'`). Cheque `avg_6m_status` antes de mencionar variação de média mensal.
-3. **Zero Textão:** Confirmações de gasto/agenda em até **`4` linhas**; `assistant briefing` padrão em até **`8` linhas**; insights extras do modo `PF` "sábio" em até **`3` linhas**. Sem jargão de CLI/SQL/JSON para o usuário final.
+3. **Zero Textão & Tom Calmo (NN/g):** Confirmações de gasto/agenda em até **`4` linhas**; `assistant briefing` padrão em até **`8` linhas**; insights extras do modo `PF` "sábio" em até **`3` linhas**. Adote o arquétipo **Conselheiro Calmo e Confiável** (`PERSONA_VOICE.md`): português claro, sóbrio, empático sem julgamento e **sem bordões fixos**, ocultando jargão de CLI/SQL/JSON.
+4. **Roteamento de Dashboards Offline (`build_dashboard.py`):** Escolha o modo conforme a intenção do usuário (`pf`/`leigo` para rotina PF, `pj`/`empresarial` para empresa, `profissional` para KPIs + curvas 60d, `dre-indicadores` respeitando `--context PF|PJ`, `analise-geral` para raio-X 360° e `investimentos` para IPS/FGC sob CVM 19/20), usando `--scope auto|pf|pj|pf_pj` para adaptar o layout a `Só PF`, `Só PJ` ou `PF + PJ` sem nunca somar os dois caixas (`DASHBOARDS_GUIDE.md`).
 
 ---
 

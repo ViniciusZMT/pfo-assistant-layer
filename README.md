@@ -75,7 +75,7 @@ O projeto separa as regras universais do sistema dos detalhes específicos de ca
 - Conclui com uma mini-validação real de captura rápida e checagem de agenda, permitindo **retomada idempotente** se o usuário parar no meio.
 
 ### 2. Roteamento sob demanda e Zero Textão (`OPERATIONAL_CORE.md`)
-- Para economizar tokens no plano gratuito do Meta Muse, o `SOUL.md` ocupa **`<= 900` tokens** (medido em `761` tokens na estimativa conservadora) e carrega as *skills* do `pfo-ecosystem` somente quando a intenção pede.
+- Para economizar tokens no plano gratuito do Meta Muse, o `SOUL.md` ocupa **`<= 900` tokens** (medido em `877` tokens na estimativa conservadora) e carrega as *skills* do `pfo-ecosystem` somente quando a intenção pede.
 - **Desambiguação `06_*`:** rotinas diárias `v5.0` (`pfo finance quick-batch`, `pfo agenda check-slot/create`, `pfo assistant briefing`) roteiam para `skills/06_assistant_ops.md`; patrimônio e tributário `v3.0` (`ledger`, `tax`, `fgc`, `ips`, `lenses`) roteiam para `skills/06_investments_pro.md`.
 - **Agenda local segura:** `pfo agenda check-slot` é obrigatório antes de `pfo agenda create` (margens padrão `15 min` online / `45 min` presencial; `external_events[]` tratado como payload efêmero sanitizado em `200` caracteres).
 - **Zero Textão:** confirmações de registro/agenda em até **`4` linhas**; briefings diários em até **`8` linhas**; tradução natural de todos os exit codes (`0` a `11`).
@@ -106,8 +106,8 @@ O projeto separa as regras universais do sistema dos detalhes específicos de ca
 deliverables/
 ├── OPERATIONAL_CORE.md              # Constituição anti-deriva, roteamento das 8 skills e exit codes 0..11
 ├── PROFILES_PF_PJ.md                # Regras dos modos PF padrão, PF "sábio" e PJ novato/experiente
-├── PERSONA_VOICE.md                 # Voz de assessor pessoal (parceiro direto e acolhedor, sem cara de bot)
-├── DASHBOARDS_GUIDE.md              # Guia dos 3 dashboards visuais (leigo, empresarial, profissional PF x PJ)
+├── PERSONA_VOICE.md                 # Voz de Conselheiro Calmo e Confiável (padrão NN/g, sem bordões fixos)
+├── DASHBOARDS_GUIDE.md              # Guia dos seis dashboards, escopos e impressão A4
 ├── E2E_VALIDATION_RUNBOOK.md        # Roteiro piloto dos 5 fluxos, comparativo PF/PJ/PF sábio e Spikes M0
 ├── muse/
 │   ├── SOUL.md                      # Prompt operacional Meta Muse enxuto (<= 900 tokens)
@@ -119,7 +119,8 @@ deliverables/
 │   └── external_events_sample.json  # Agenda externa efêmera (conflito + título > 200 chars com injection)
 └── scripts/
     ├── audit_and_seed.py            # Auditoria local (SOUL, Memory, BOM) e seed sintético isolado (--db)
-    └── build_dashboard.py           # Gerador HTML offline dos dashboards (leigo, empresarial, profissional)
+    ├── build_dashboard.py           # Gerador dos seis painéis HTML offline
+    └── dashboard_data.py            # Consultas do motor e prévia sintética
 ```
 
 ---
@@ -155,7 +156,7 @@ O auditor verifica em lote:
 - Orçamento conservador de tokens do `deliverables/muse/SOUL.md` (`<= 900` tokens) e âncoras obrigatórias.
 - Conformidade da `deliverables/muse/MEMORY_TEMPLATE.md` contra allowlist positiva e lista negativa (`NFR-043`, `NFR-045`).
 - Autoteste negativo proposital (garantindo que saldos, CPFs e senhas são detectados e rejeitados).
-- Validação de JSON das *fixtures* e ausência de UTF-8 BOM em todos os 10 entregáveis.
+- Validação de JSON das *fixtures*, higiene de voz (zero bordões proibidos) e ausência de UTF-8 BOM em todos os 14 entregáveis.
 
 ### Passo 3 — Preparar banco sintético isolado para piloto (nunca toca produção)
 

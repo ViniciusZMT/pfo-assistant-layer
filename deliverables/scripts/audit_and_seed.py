@@ -59,6 +59,10 @@ NEGATIVE_MEMORY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("Linha digitável numérica longa detectada", re.compile(r"\b\d{44,48}\b")),
 ]
 
+FORBIDDEN_VOICE_PHRASES: tuple[str, ...] = (
+    "olha, cuida disso",
+)
+
 EXPECTED_DELIVERABLES: tuple[Path, ...] = (
     DELIVERABLES_DIR / "OPERATIONAL_CORE.md",
     DELIVERABLES_DIR / "PROFILES_PF_PJ.md",
@@ -73,6 +77,7 @@ EXPECTED_DELIVERABLES: tuple[Path, ...] = (
     DELIVERABLES_DIR / "fixtures" / "external_events_sample.json",
     DELIVERABLES_DIR / "scripts" / "audit_and_seed.py",
     DELIVERABLES_DIR / "scripts" / "build_dashboard.py",
+    DELIVERABLES_DIR / "scripts" / "dashboard_data.py",
 )
 
 
@@ -471,12 +476,28 @@ def cmd_audit_all(args: argparse.Namespace) -> int:
         else:
             json_valid = False
 
-    overall_ok = bool(soul_res["ok"] and mem_res["ok"] and neg_res["ok"] and files_ok and json_valid)
+    voice_violations: list[dict[str, Any]] = []
+    voice_targets = [p for p in EXPECTED_DELIVERABLES if p.name != "audit_and_seed.py" and p.exists()]
+    readme_path = WORKSPACE_ROOT / "README.md"
+    if readme_path.exists():
+        voice_targets.append(readme_path)
+    for target in voice_targets:
+        content_lower = target.read_text(encoding="utf-8", errors="ignore").lower()
+        for phrase in FORBIDDEN_VOICE_PHRASES:
+            if phrase in content_lower:
+                voice_violations.append({
+                    "file": str(target.relative_to(WORKSPACE_ROOT)),
+                    "phrase": phrase,
+                })
+    voice_ok = len(voice_violations) == 0
+
+    overall_ok = bool(soul_res["ok"] and mem_res["ok"] and neg_res["ok"] and files_ok and json_valid and voice_ok)
     print(json.dumps({
         "ok": overall_ok,
         "soul_audit": soul_res,
         "memory_audit": mem_res,
         "negative_self_test": neg_res,
+        "voice_hygiene": {"ok": voice_ok, "violations": voice_violations},
         "fixtures_json_valid": json_valid,
         "deliverables_bom_and_presence": files_report,
     }, ensure_ascii=False, indent=2))
